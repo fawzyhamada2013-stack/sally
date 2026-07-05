@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق الذكر المُلهم الناطق</title>
+    <style>
+        :root {
+            --primary-dark: #1b4d3e;
+            --primary: #2c7a5f;
+            --primary-light: #52b788;
+            --accent: #d4af37;
+            --bg-main: #f4f7f5;
+            --bg-card: #ffffff;
+            --text-main: #2d3748;
+            --text-muted: #718096;
+            --success: #38a169;
+            --radius-lg: 20px;
+            --radius-md: 12px;
+            --transition: all 0.3s ease;
+            --shadow: 0 10px 25px rgba(44, 122, 95, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .app-container {
+            max-width: 480px;
+            width: 100%;
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border: 1px solid rgba(44, 122, 95, 0.05);
+        }
+
+        .app-screen {
+            display: none;
+            padding: 25px;
+        }
+
+        .app-screen.active {
+            display: block;
+        }
+
+        h1, h2 {
+            color: var(--primary-dark);
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .description {
+            color: var(--text-muted);
+            font-size: 15px;
+            text-align: center;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .density-card {
+            background: #fafcfb;
+            border: 2px solid #e2e8f0;
+            border-radius: var(--radius-md);
+            padding: 15px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .density-card.selected {
+            border-color: var(--primary);
+            background: rgba(44, 122, 95, 0.04);
+        }
+
+        .badge {
+            font-size: 11px;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+        .badge-high { background: #fed7d7; color: #e53e3e; }
+        .badge-med { background: #feebc8; color: #dd6b20; }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            border-radius: var(--radius-md);
+            padding: 20px;
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .tabs-bar {
+            display: flex;
+            background: #edf2f7;
+            padding: 4px;
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            font-weight: bold;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 8px;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: var(--primary-dark);
+        }
+
+        .azkar-feed {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .azkar-feed.active {
+            display: flex;
+        }
+
+        .zekr-card {
+            background: var(--bg-card);
+            border: 1px solid #edf2f7;
+            border-right: 5px solid var(--primary);
+            border-radius: var(--radius-md);
+            padding: 15px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .zekr-card.completed {
+            border-right-color: var(--text-muted);
+            opacity: 0.6;
+        }
+
+        .counter-btn {
+            background: #e6fffa;
+            color: var(--success);
+            font-weight: bold;
+            padding: 5px 12px;
+            border-radius: 20px;
+            border: none;
+            float: left;
+        }
+
+        .toast-notification {
+            position: fixed;
+            bottom: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 30px);
+            max-width: 420px;
+            background: linear-gradient(135deg, #1b4d3e, #2c7a5f);
+            color: white;
+            padding: 15px;
+            border-radius: var(--radius-md);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            text-align: center;
+            z-index: 9999;
+            transition: bottom 0.4s ease;
+        }
+
+        .toast-notification.visible {
+            bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- شاشة الترحيب -->
+    <div id="screenWelcome" class="app-screen active">
+        <h1>تطبيق الذكر المُلهم النّاطق</h1>
+        <p class="description">مساعدك الرقمي لبناء روتين روحي مستدام عبر التذكير التلقائي بالصوت المدمج في جهازك للصلاة على النبي ومتابعة الأذكار.</p>
+        <button class="btn-primary" onclick="changeScreen('screenSettings')">ابدأ الآن</button>
+    </div>
+
+    <!-- شاشة الإعدادات -->
+    <div id="screenSettings" class="app-screen">
+        <h2>تخصيص فترات التذكير الصوتي</h2>
+        <p class="description">اختر الفاصل الزمني المناسب لتكرار المنبه الصوتي التلقائي.</p>
+        
+        <div class="options-list">
+            <div class="density-card selected" onclick="selectInterval(this, 5)">
+                <span>كل 5 دقائق</span>
+                <span class="badge badge-high">كثافة عالية</span>
+            </div>
+            <div class="density-card" onclick="selectInterval(this, 30)">
+                <span>كل 30 دقيقة</span>
+                <span class="badge badge-med">معدل مستدام</span>
+            </div>
+            <div class="density-card" onclick="selectInterval(this, 60)">
+                <span>كل ساعة</span>
+                <span class="badge badge-med">معدل مستدام</span>
+            </div>
+        </div>
+        
+        <button class="btn-primary" onclick="startDashboard()">حفظ وتفعيل النظام الصوتي</button>
+    </div>
+
+    <!-- لوحة التحكم الرئيسية -->
+    <div id="screenDashboard" class="app-screen">
+        <div class="dashboard-header">
+            <div id="statusLabel">النظام الصوتي مفعّل وجاهز...</div>
+        </div>
+        
+        <div class="tabs-bar">
+            <button id="tabBtnMorning" class="tab-btn active" onclick="switchTab('morning')">أذكار الصباح</button>
+            <button id="tabBtnEvening" class="tab-btn" onclick="switchTab('evening')">أذكار المساء</button>
+        </div>
+        
+        <div id="feedMorning" class="azkar-feed active">
+            <div class="zekr-card" onclick="countDown(this, 3)">
+                <p>"أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ..."</p>
+                <button class="counter-btn">المتبقي: <span class="num">3</span></button>
+                <div style="clear:both;"></div>
+            </div>
+        </div>
+        
+        <div id="feedEvening" class="azkar-feed">
+            <div class="zekr-card" onclick="countDown(this, 3)">
+                <p>"أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ..."</p>
+                <button class="counter-btn">المتبقي: <span class="num">3</span></button>
+                <div style="clear:both;"></div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div id="toastNotification" class="toast-notification">
+    ✨ اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى نَبِيِّنَا مُحَمَّدٍ ✨
+</div>
+
+<script>
+    let selectedInterval = 5;
+    let timerId = null;
+
+    function changeScreen(screenId) {
+        document.querySelectorAll('.app-screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function selectInterval(element, minutes) {
+        document.querySelectorAll('.density-card').forEach(c => c.classList.remove('selected'));
+        element.classList.add('selected');
+        selectedInterval = minutes;
+    }
+
+    function startDashboard() {
+        document.getElementById('statusLabel').innerText = `التذكير الصوتي نشط كل ${selectedInterval} دقائق`;
+        changeScreen('screenDashboard');
+        
+        if(timerId) clearInterval(timerId);
+        
+        // تشغيل التذكير الصوتي لأول مرة فوراً بعد ثانيتين نتيجة تفاعل المستخدم بالضغط على الزر
+        setTimeout(triggerAudioReminder, 2000);
+        // التكرار الدوري البرمجي للتجربة (اضبط الرقم 20000 ليكون متوافقاً مع وقتك لاحقاً)
+        timerId = setInterval(triggerAudioReminder, 20000); 
+    }
+
+    function switchTab(type) {
+        document.getElementById('tabBtnMorning').classList.remove('active');
+        document.getElementById('tabBtnEvening').classList.remove('active');
+        document.getElementById('feedMorning').classList.remove('active');
+        document.getElementById('feedEvening').classList.remove('active');
+        
+        if(type === 'morning') {
+            document.getElementById('tabBtnMorning').classList.add('active');
+            document.getElementById('feedMorning').classList.add('active');
+        } else {
+            document.getElementById('tabBtnEvening').classList.add('active');
+            document.getElementById('feedEvening').classList.add('active');
+        }
+    }
+
+    function countDown(card, max) {
+        if(card.classList.contains('completed')) return;
+        let numSpan = card.querySelector('.num');
+        let current = parseInt(numSpan.innerText);
+        if(current > 0) {
+            current--;
+            numSpan.innerText = current;
+            if(current === 0) {
+                card.classList.add('completed');
+                card.querySelector('.counter-btn').innerText = "مكتمل ✓";
+            }
+        }
+    }
+
+    // الدالة البرمجية المسؤولة عن تحويل النص إلى صوت من داخل نظام الجهاز
+    function triggerAudioReminder() {
+        // إظهار الإشعار المرئي
+        let toast = document.getElementById('toastNotification');
+        toast.classList.add('visible');
+        setTimeout(() => { toast.classList.remove('visible'); }, 4000);
+
+        // تشغيل الصوت التلقائي عبر محرك النظام
+        if ('speechSynthesis' in window) {
+            let textToSpeak = "صل على محمد";
+            let utterance = new SpeechSynthesisUtterance(textToSpeak);
+            utterance.lang = 'ar-SA'; // تحديد اللغة العربية بنبرة سعودية كمثال للنظام
+            utterance.rate = 0.9;     // التحكم في سرعة النطق لجعلها طبيعية أكثر
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+</script>
+
+</body>
+</html>
